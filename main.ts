@@ -1,35 +1,22 @@
-// Cerita pendek orisinal untuk animasi AI — "Pohon yang Tumbuh Terbalik": anak desa
-// memetik bintang dari akar pohon terbalik; syal merah ibu yang tiada membuat
-// setiap bintang bersinar merah lembut, seperti pelukan yang tak pernah pergi.
-// Cerita 629 karakter, di bawah batas 1000; guard karakter kontrol memakai
-// pemeriksaan code-point (tanpa escape sequence) agar berkas tetap teks murni.
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-const CERITA: string =
-  `Di tengah desa, tumbuh pohon yang terbalik: akarnya menjulang ke langit, dahannya menggali ke dalam tanah. Anak-anak memanjat akarnya untuk memetik bintang seperti buah. Bintang-bintang itu mereka gantung di jendela rumah, agar malam desa tak pernah gelap. Suatu malam, Bima memanjat paling tinggi, membawa syal merah ibunya yang telah tiada. Ia mengikat syal itu pada akar tertinggi. "Supaya Ibu bisa menemukan jalan pulang," bisiknya. Keesokan paginya, seluruh akar pohon berkilau merah hangat—dan sejak malam itu, setiap bintang yang dipetik anak desa bersinar dengan warna merah lembut, seperti pelukan yang tak pernah pergi.`;
+const CERITA = "Di ujung pasar, ada toko yang menjual hari kemarin. Botol-botol kaca di raknya berisi cahaya keemasan, masing-masing berlabel tanggal. Sari, sebelas tahun, membawa celengannya yang pecah dan membeli satu hari: kemarin, saat Ayah mengajarinya naik sepeda sebelum pergi dan tak kembali. Ia membuka botol itu—cahaya mengalir, dan ia kembali mengayuh sepeda di samping Ayah yang tertawa. Saat matahari terbenam, penjaga toko menagih harga: satu hari esok. Sari mengangguk, menyimpan sepeda itu di hati. Esoknya, ulang tahunnya tak pernah datang—tapi setiap kali ia menutup mata, ia masih mendengar Ayah berteriak, 'Terus kayuh, Nak, jangan lihat ke belakang!'";
 
-// Batas bounty: cerita pendek maks 1000 karakter.
-if (CERITA.length < 1 || CERITA.length > 1000) {
-  console.error(`Panjang cerita ${CERITA.length} karakter, di luar batas 1-1000.`);
-  process.exit(1);
+const MAX_LEN = 1000;
+
+if (CERITA.length < 1 || CERITA.length > MAX_LEN) {
+  throw new Error("Cerita ditolak: panjang " + CERITA.length + " karakter, di luar batas 1-1000 karakter.");
 }
 
-// Tolak karakter kontrol selain newline agar teks tetap bersih.
-if ([...CERITA].some((c) => { const n = c.codePointAt(0) as number; return (n < 32 && n !== 10) || n === 127; })) {
-  console.error("Cerita mengandung karakter kontrol yang tidak diizinkan.");
-  process.exit(1);
+if ([...CERITA].some((c) => { const n = c.codePointAt(0); return (n < 32 && n !== 10) || n === 127; })) {
+  throw new Error("Cerita mengandung karakter kontrol yang tidak diizinkan.");
 }
 
-// Direktori output: dari env bila ada, kalau tidak pakai "/output".
-const outDirEnv: string | undefined = process.env.MAKEFUN_OUTPUT_DIR;
-const outDir: string = outDirEnv
-  ? path.resolve(outDirEnv)
-  : "/output";
+const botDir = process.env.MAKEFUN_BOT_DIR ?? path.dirname(new URL(import.meta.url).pathname);
+const outputDirEnv = process.env.MAKEFUN_OUTPUT_DIR ?? "output";
+const outputDir = path.isAbsolute(outputDirEnv) ? outputDirEnv : path.resolve(botDir, outputDirEnv);
 
-fs.mkdirSync(outDir, { recursive: true });
-const outPath: string = path.join(outDir, "entry.txt");
-fs.writeFileSync(outPath, CERITA, { mode: 0o644 });
-fs.chmodSync(outPath, 0o644); // pastikan 0644 walau umask sistem berbeda
-
-console.log(CERITA);
+fs.mkdirSync(outputDir, { recursive: true });
+fs.writeFileSync(path.join(outputDir, "entry.txt"), CERITA, { mode: 0o644 });
+process.stdout.write(CERITA);
